@@ -1,7 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { CatalogPage } from '../pages/CatalogPage';
 import { ProductPage } from '../pages/ProductPage';
-const ciStaticGateCheck: number = 'intentional-error';
 
 test.beforeEach(async ({ page }) => {
   const catalog = new CatalogPage(page);
