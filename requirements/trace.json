@@ -1,0 +1,56 @@
+{
+  "threshold": 100,
+  "requirements": [
+    {
+      "id": "REQ-1",
+      "title": "Product search by keyword displays matching cards and search caption"
+    },
+    {
+      "id": "REQ-2",
+      "title": "Price range slider filters products within inclusive min-max bounds"
+    },
+    {
+      "id": "REQ-3",
+      "title": "Empty search result displays 'There are no products found.' and zero cards"
+    },
+    {
+      "id": "REQ-4",
+      "title": "Product details page displays product attributes and Related products section"
+    },
+    {
+      "id": "REQ-5",
+      "title": "Product sorting orders catalog items by price ascending or descending"
+    },
+    {
+      "id": "REQ-6",
+      "title": "Non-functional performance: GET /products <= 500 ms and full catalog page render <= 1.5 s"
+    },
+    {
+      "id": "REQ-7",
+      "title": "Product card visual and structural integrity: photo, left-aligned title, price format, and CO2 A-E badge"
+    },
+    {
+      "id": "MR-1",
+      "title": "Search query length boundaries: 3-40 chars filter catalog; 0-2 or >=41 chars do not filter"
+    },
+    {
+      "id": "MR-2",
+      "title": "Price range slider minimum bound cannot be set below 0"
+    }
+  ],
+  "testCases": {
+    "TC-CAT-01": ["REQ-1"],
+    "TC-CAT-02": ["REQ-3"],
+    "TC-CAT-03": ["MR-1"],
+    "TC-CAT-05": ["REQ-2"],
+    "TC-CAT-08": ["MR-2"],
+    "TC-CAT-09": ["REQ-4"],
+    "TC-CAT-10": ["REQ-4"],
+    "TC-CAT-11": ["REQ-1", "REQ-2", "REQ-5"],
+    "TC-CAT-12": ["REQ-2"],
+    "TC-CAT-13": ["REQ-7"],
+    "TC-CAT-14": ["REQ-5"],
+    "TC-CAT-15": ["REQ-4"],
+    "TC-CAT-16": ["REQ-1", "REQ-2", "REQ-5"]
+  }
+}
