@@ -105,10 +105,16 @@ jobs:
           SPRINT: ${{ matrix.sprint }}
         run: |
           docker compose ps -a
-          ls -la "${SPRINT}" || true
-          curl -sS -i http://localhost:8091/products | head -n 20 || true
-          docker compose logs --tail=100 angular-ui || true
-          docker compose logs --tail=60 laravel-api composer web || true
+          echo "--- ${SPRINT}/UI ---"
+          ls -la "${SPRINT}/UI" | head -n 40 || true
+          echo "--- angular-ui service definition ---"
+          grep -n -B2 -A18 "angular-ui:" docker-compose.yml || true
+          echo "--- angular-ui logs (without npm warn) ---"
+          docker compose logs angular-ui 2>&1 | grep -v "npm warn" | tail -n 40 || true
+          echo "--- web logs ---"
+          docker compose logs --tail=20 web || true
+          curl -sS -o /dev/null -w "api:%{http_code}\n" http://localhost:8091/products || true
+          curl -sS -o /dev/null -w "ui:%{http_code}\n" http://localhost:4200 || true
       - name: Run Playwright tests
         env:
           BASE_URL: http://localhost:4200
