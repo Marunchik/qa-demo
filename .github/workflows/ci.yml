@@ -87,6 +87,11 @@ jobs:
           SPRINT: ${{ matrix.sprint }}
           DISABLE_LOGGING: 'true'
         run: |
+          if [ ! -f "${SPRINT}/UI/set-version.js" ] && [ -f "sprint5/UI/set-version.js" ]; then
+            echo "Copying missing set-version.js from sprint5/UI to ${SPRINT}/UI..."
+            cat sprint5/UI/set-version.js
+            cp sprint5/UI/set-version.js "${SPRINT}/UI/set-version.js"
+          fi
           docker compose up -d --build
           echo "Waiting for composer install to finish..."
           timeout 300 bash -c 'until [ "$(docker compose ps -a --format "{{.State}}" composer 2>/dev/null)" = "exited" ]; do sleep 5; done'
@@ -105,10 +110,6 @@ jobs:
           SPRINT: ${{ matrix.sprint }}
         run: |
           docker compose ps -a
-          echo "--- ${SPRINT}/UI ---"
-          ls -la "${SPRINT}/UI" | head -n 40 || true
-          echo "--- angular-ui service definition ---"
-          grep -n -B2 -A18 "angular-ui:" docker-compose.yml || true
           echo "--- angular-ui logs (without npm warn) ---"
           docker compose logs angular-ui 2>&1 | grep -v "npm warn" | tail -n 40 || true
           echo "--- web logs ---"
