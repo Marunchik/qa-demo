@@ -67,12 +67,14 @@ jobs:
         run: |
           docker compose up -d --build
           if ! timeout 180 bash -c 'until curl -fsS http://localhost:4200 >/dev/null && curl -fsS http://localhost:8091/products >/dev/null; do sleep 3; done'; then
-            echo "=== docker compose ps ==="
-            docker compose ps
-            echo "=== API response ==="
-            curl -sS -i http://localhost:8091/products | head -n 40 || true
-            echo "=== docker compose logs ==="
-            docker compose logs --tail=80
+            echo "=== docker compose ps -a ==="
+            docker compose ps -a
+            echo "=== composer tail ==="
+            docker compose logs composer --tail=50
+            echo "=== laravel logs ==="
+            docker compose exec -T laravel-api sh -c 'ls -la storage/logs && tail -n 100 storage/logs/*.log 2>/dev/null || true'
+            echo "=== artisan migrate:status ==="
+            docker compose exec -T laravel-api php artisan migrate:status || true
             exit 1
           fi
       - uses: actions/setup-node@v4
