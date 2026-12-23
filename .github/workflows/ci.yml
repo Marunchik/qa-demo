@@ -1,0 +1,84 @@
+name: CI
+
+on:
+  push:
+
+jobs:
+  static:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx tsc --noEmit
+      - run: npx eslint .
+
+  coverage:
+    needs: static
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node scripts/requirements-coverage.mjs
+
+  newman:
+    needs: static
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        env: [v5, with-bugs]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Run Newman (${{ matrix.env }})
+        run: >
+          npx newman run postman/Catalog_Search_API.postman_collection.json
+          -e postman/${{ matrix.env }}.postman_environment.json
+
+  playwright:
+    needs: static
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        sprint: [sprint5, sprint5-with-bugs]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: testsmith-io/practice-software-testing
+          ref: ae7caecb811dd8952c09d997e69be7cb946ecd44
+          path: toolshop
+      - name: Start Toolshop
+        working-directory: toolshop
+        env:
+          SPRINT: ${{ matrix.sprint }}
+          DISABLE_LOGGING: 'true'
+        run: |
+          docker compose up -d --build
+          timeout 180 bash -c 'until curl -fsS http://localhost:4200 >/dev/null && curl -fsS http://localhost:8091/products >/dev/null; do sleep 3; done'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install chromium --with-deps
+      - name: Run Playwright tests
+        env:
+          BASE_URL: http://localhost:4200
+        run: npx playwright test --retries=0
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report-${{ matrix.sprint }}
+          path: playwright-report/
