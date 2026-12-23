@@ -39,18 +39,68 @@
     }
   ],
   "testCases": {
-    "TC-CAT-01": ["REQ-1"],
-    "TC-CAT-02": ["REQ-3"],
-    "TC-CAT-03": ["MR-1"],
-    "TC-CAT-05": ["REQ-2"],
-    "TC-CAT-08": ["MR-2"],
-    "TC-CAT-09": ["REQ-4"],
-    "TC-CAT-10": ["REQ-4"],
-    "TC-CAT-11": ["REQ-1", "REQ-2", "REQ-5"],
-    "TC-CAT-12": ["REQ-2"],
-    "TC-CAT-13": ["REQ-7"],
-    "TC-CAT-14": ["REQ-5"],
-    "TC-CAT-15": ["REQ-4"],
-    "TC-CAT-16": ["REQ-1", "REQ-2", "REQ-5"]
+    "TC-CAT-01": [
+      "REQ-1"
+    ],
+    "TC-CAT-02": [
+      "REQ-3"
+    ],
+    "TC-CAT-03": [
+      "MR-1"
+    ],
+    "TC-CAT-05": [
+      "REQ-2"
+    ],
+    "TC-CAT-08": [
+      "MR-2"
+    ],
+    "TC-CAT-09": [
+      "REQ-4"
+    ],
+    "TC-CAT-10": [
+      "REQ-4"
+    ],
+    "TC-CAT-11": [
+      "REQ-1",
+      "REQ-2",
+      "REQ-5"
+    ],
+    "TC-CAT-12": [
+      "REQ-2"
+    ],
+    "TC-CAT-13": [
+      "REQ-7"
+    ],
+    "TC-CAT-14": [
+      "REQ-5"
+    ],
+    "TC-CAT-15": [
+      "REQ-4"
+    ],
+    "TC-CAT-16": [
+      "REQ-1",
+      "REQ-2",
+      "REQ-5"
+    ],
+    "TC-CAT-17": [
+      "REQ-5"
+    ],
+    "TC-CAT-18": [
+      "REQ-7"
+    ],
+    "TC-CAT-19": [
+      "REQ-1",
+      "REQ-5",
+      "REQ-7"
+    ],
+    "TC-CAT-20": [
+      "REQ-7"
+    ],
+    "TC-CAT-21": [
+      "REQ-7"
+    ],
+    "TC-CAT-22": [
+      "REQ-7"
+    ]
   }
 }

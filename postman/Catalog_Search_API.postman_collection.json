@@ -1,344 +1,499 @@
 {
-    "info": {
-      "name": "Variant 1 - Catalog and Search API",
-      "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
-    },
-    "variable": [
-      {
-        "key": "productId",
-        "value": ""
-      }
-    ],
-    "item": [
-      {
-        "name": "Catalog Search & Filters",
-        "item": [
-          {
-            "name": "TC-CAT-01 Search catalog with a valid matching keyword (pliers)",
-            "request": {
-              "method": "GET",
-              "header": [{ "key": "Accept", "value": "application/json" }],
-              "url": {
-                "raw": "{{baseUrl}}/products/search?q=pliers",
-                "host": ["{{baseUrl}}"],
-                "path": ["products", "search"],
-                "query": [{ "key": "q", "value": "pliers" }]
-              }
-            },
-            "event": [
+  "info": {
+    "name": "Variant 1 - Catalog and Search API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "productId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Catalog Search & Filters",
+      "item": [
+        {
+          "name": "TC-CAT-01 Search catalog with a valid matching keyword (pliers)",
+          "request": {
+            "method": "GET",
+            "header": [
               {
-                "listen": "test",
-                "script": {
-                  "type": "text/javascript",
-                  "exec": [
-                    "pm.test('Status code is 200', function () {",
-                    "    pm.response.to.have.status(200);",
-                    "});",
-                    "const items = pm.response.json().data;",
-                    "pm.test('Returns 4 matching pliers products', function () {",
-                    "    pm.expect(items).to.be.an('array').with.lengthOf(4);",
-                    "});",
-                    "pm.test('Every returned product name contains pliers', function () {",
-                    "    items.forEach(item => {",
-                    "        pm.expect(item.name.toLowerCase()).to.include('pliers');",
-                    "    });",
-                    "});",
-                    "const combo = items.find(p => p.name === 'Combination Pliers') || items[0];",
-                    "pm.collectionVariables.set('productId', combo.id);"
-                  ]
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products/search?q=pliers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "pliers"
                 }
-              }
-            ]
+              ]
+            }
           },
-          {
-            "name": "TC-CAT-02 Search catalog with a valid non-matching keyword (zzz-does-not-exist)",
-            "request": {
-              "method": "GET",
-              "header": [{ "key": "Accept", "value": "application/json" }],
-              "url": {
-                "raw": "{{baseUrl}}/products/search?q=zzz-does-not-exist",
-                "host": ["{{baseUrl}}"],
-                "path": ["products", "search"],
-                "query": [{ "key": "q", "value": "zzz-does-not-exist" }]
-              }
-            },
-            "event": [
-              {
-                "listen": "test",
-                "script": {
-                  "type": "text/javascript",
-                  "exec": [
-                    "pm.test('Status code is 200', function () {",
-                    "    pm.response.to.have.status(200);",
-                    "});",
-                    "const json = pm.response.json();",
-                    "pm.test('Returns empty data array and total 0', function () {",
-                    "    pm.expect(json.data).to.be.an('array').that.is.empty;",
-                    "    pm.expect(json.total).to.eql(0);",
-                    "});"
-                  ]
-                }
-              }
-            ]
-          },
-          {
-            "name": "TC-CAT-05 Filter catalog by Price Range at lower boundary Min = 10, Max = 30",
-            "request": {
-              "method": "GET",
-              "header": [{ "key": "Accept", "value": "application/json" }],
-              "url": {
-                "raw": "{{baseUrl}}/products?between=price,10,30",
-                "host": ["{{baseUrl}}"],
-                "path": ["products"],
-                "query": [{ "key": "between", "value": "price,10,30" }]
-              }
-            },
-            "event": [
-              {
-                "listen": "test",
-                "script": {
-                  "type": "text/javascript",
-                  "exec": [
-                    "pm.test('Status code is 200', function () {",
-                    "    pm.response.to.have.status(200);",
-                    "});",
-                    "const items = pm.response.json().data;",
-                    "pm.test('All returned items have price between 10 and 30 inclusive', function () {",
-                    "    pm.expect(items.length).to.be.above(0);",
-                    "    items.forEach(item => {",
-                    "        pm.expect(item.price).to.be.at.least(10);",
-                    "        pm.expect(item.price).to.be.at.most(30);",
-                    "    });",
-                    "});",
-                    "pm.test('Slip Joint Pliers ($9.17) is excluded', function () {",
-                    "    const slipJoint = items.find(p => p.name === 'Slip Joint Pliers');",
-                    "    pm.expect(slipJoint).to.be.undefined;",
-                    "});"
-                  ]
-                }
-              }
-            ]
-          },
-          {
-            "name": "TC-CAT-11 Combined search, price range 10-30, and price ascending sort (New in PR 4)",
-            "request": {
-              "method": "GET",
-              "header": [{ "key": "Accept", "value": "application/json" }],
-              "url": {
-                "raw": "{{baseUrl}}/products?q=pliers&between=price,10,30&sort=price,asc",
-                "host": ["{{baseUrl}}"],
-                "path": ["products"],
-                "query": [
-                  { "key": "q", "value": "pliers" },
-                  { "key": "between", "value": "price,10,30" },
-                  { "key": "sort", "value": "price,asc" }
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const items = pm.response.json().data;",
+                  "pm.test('Returns 4 matching pliers products', function () {",
+                  "    pm.expect(items).to.be.an('array').with.lengthOf(4);",
+                  "});",
+                  "pm.test('Every returned product name contains pliers', function () {",
+                  "    items.forEach(item => {",
+                  "        pm.expect(item.name.toLowerCase()).to.include('pliers');",
+                  "    });",
+                  "});",
+                  "const combo = items.find(p => p.name === 'Combination Pliers') || items[0];",
+                  "pm.collectionVariables.set('productId', combo.id);"
                 ]
               }
-            },
-            "event": [
+            }
+          ]
+        },
+        {
+          "name": "TC-CAT-02 Search catalog with a valid non-matching keyword (zzz-does-not-exist)",
+          "request": {
+            "method": "GET",
+            "header": [
               {
-                "listen": "test",
-                "script": {
-                  "type": "text/javascript",
-                  "exec": [
-                    "pm.test('Status code is 200', function () {",
-                    "    pm.response.to.have.status(200);",
-                    "});",
-                    "const items = pm.response.json().data;",
-                    "pm.test('Returns 3 pliers items in price range 10-30', function () {",
-                    "    pm.expect(items).to.have.lengthOf(3);",
-                    "    items.forEach(item => {",
-                    "        pm.expect(item.name.toLowerCase()).to.include('pliers');",
-                    "        pm.expect(item.price).to.be.at.least(10);",
-                    "        pm.expect(item.price).to.be.at.most(30);",
-                    "    });",
-                    "});",
-                    "pm.test('Items are sorted by price ascending', function () {",
-                    "    for (let i = 0; i < items.length - 1; i++) {",
-                    "        pm.expect(items[i].price).to.be.at.most(items[i + 1].price);",
-                    "    }",
-                    "});"
-                  ]
-                }
+                "key": "Accept",
+                "value": "application/json"
               }
-            ]
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products/search?q=zzz-does-not-exist",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "zzz-does-not-exist"
+                }
+              ]
+            }
           },
-          {
-            "name": "TC-CAT-12 Negative: Reversed price range Min=30 > Max=10 returns empty list (New in PR 4)",
-            "request": {
-              "method": "GET",
-              "header": [{ "key": "Accept", "value": "application/json" }],
-              "url": {
-                "raw": "{{baseUrl}}/products?between=price,30,10",
-                "host": ["{{baseUrl}}"],
-                "path": ["products"],
-                "query": [{ "key": "between", "value": "price,30,10" }]
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test('Returns empty data array and total 0', function () {",
+                  "    pm.expect(json.data).to.be.an('array').that.is.empty;",
+                  "    pm.expect(json.total).to.eql(0);",
+                  "});"
+                ]
               }
-            },
-            "event": [
+            }
+          ]
+        },
+        {
+          "name": "TC-CAT-05 Filter catalog by Price Range at lower boundary Min = 10, Max = 30",
+          "request": {
+            "method": "GET",
+            "header": [
               {
-                "listen": "test",
-                "script": {
-                  "type": "text/javascript",
-                  "exec": [
-                    "pm.test('Status code is 200 (server returns empty result instead of 5xx)', function () {",
-                    "    pm.response.to.have.status(200);",
-                    "});",
-                    "const json = pm.response.json();",
-                    "pm.test('Data array is empty and total is 0 for invalid range 30..10', function () {",
-                    "    pm.expect(json.data).to.be.an('array').that.is.empty;",
-                    "    pm.expect(json.total).to.eql(0);",
-                    "});"
-                  ]
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products?between=price,10,30",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "between",
+                  "value": "price,10,30"
                 }
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "name": "Product Details, Related & Images",
-        "item": [
-          {
-            "name": "TC-CAT-09 Product details match values and custom v5 JSON schema (New in PR 4)",
-            "request": {
-              "method": "GET",
-              "header": [{ "key": "Accept", "value": "application/json" }],
-              "url": {
-                "raw": "{{baseUrl}}/products/{{productId}}",
-                "host": ["{{baseUrl}}"],
-                "path": ["products", "{{productId}}"]
-              }
-            },
-            "event": [
-              {
-                "listen": "test",
-                "script": {
-                  "type": "text/javascript",
-                  "exec": [
-                    "pm.test('Status code is 200', function () {",
-                    "    pm.response.to.have.status(200);",
-                    "});",
-                    "const product = pm.response.json();",
-                    "pm.test('Product name is Combination Pliers and price is 14.15', function () {",
-                    "    pm.expect(product.name).to.eql('Combination Pliers');",
-                    "    pm.expect(product.price).to.eql(14.15);",
-                    "});",
-                    "const customProductSchema = {",
-                    "    type: 'object',",
-                    "    required: [",
-                    "        'id', 'name', 'description', 'price',",
-                    "        'is_location_offer', 'is_rental', 'co2_rating',",
-                    "        'in_stock', 'is_eco_friendly', 'product_image',",
-                    "        'category', 'brand'",
-                    "    ],",
-                    "    properties: {",
-                    "        id: { type: 'string' },",
-                    "        name: { type: 'string' },",
-                    "        description: { type: 'string' },",
-                    "        price: { type: 'number' },",
-                    "        is_location_offer: { type: 'boolean' },",
-                    "        is_rental: { type: 'boolean' },",
-                    "        co2_rating: { type: 'string' },",
-                    "        in_stock: { type: 'boolean' },",
-                    "        is_eco_friendly: { type: 'boolean' },",
-                    "        product_image: {",
-                    "            type: 'object',",
-                    "            required: ['id', 'file_name'],",
-                    "            properties: {",
-                    "                id: { type: 'string' },",
-                    "                file_name: { type: 'string' }",
-                    "            }",
-                    "        },",
-                    "        category: {",
-                    "            type: 'object',",
-                    "            required: ['id', 'name'],",
-                    "            properties: {",
-                    "                id: { type: 'string' },",
-                    "                name: { type: 'string' }",
-                    "            }",
-                    "        },",
-                    "        brand: {",
-                    "            type: 'object',",
-                    "            required: ['id', 'name'],",
-                    "            properties: {",
-                    "                id: { type: 'string' },",
-                    "                name: { type: 'string' }",
-                    "            }",
-                    "        }",
-                    "    }",
-                    "};",
-                    "pm.test('Product details match custom v5 JSON schema', function () {",
-                    "    pm.response.to.have.jsonSchema(customProductSchema);",
-                    "});"
-                  ]
-                }
-              }
-            ]
+              ]
+            }
           },
-          {
-            "name": "TC-CAT-10 Related products endpoint returns 4 items for Combination Pliers (New in PR 4)",
-            "request": {
-              "method": "GET",
-              "header": [{ "key": "Accept", "value": "application/json" }],
-              "url": {
-                "raw": "{{baseUrl}}/products/{{productId}}/related",
-                "host": ["{{baseUrl}}"],
-                "path": ["products", "{{productId}}", "related"]
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const items = pm.response.json().data;",
+                  "pm.test('All returned items have price between 10 and 30 inclusive', function () {",
+                  "    pm.expect(items.length).to.be.above(0);",
+                  "    items.forEach(item => {",
+                  "        pm.expect(item.price).to.be.at.least(10);",
+                  "        pm.expect(item.price).to.be.at.most(30);",
+                  "    });",
+                  "});",
+                  "pm.test('Slip Joint Pliers ($9.17) is excluded', function () {",
+                  "    const slipJoint = items.find(p => p.name === 'Slip Joint Pliers');",
+                  "    pm.expect(slipJoint).to.be.undefined;",
+                  "});"
+                ]
               }
-            },
-            "event": [
+            }
+          ]
+        },
+        {
+          "name": "TC-CAT-11 Combined search, price range 10-30, and price ascending sort (New in PR 4)",
+          "request": {
+            "method": "GET",
+            "header": [
               {
-                "listen": "test",
-                "script": {
-                  "type": "text/javascript",
-                  "exec": [
-                    "pm.test('Status code is 200', function () {",
-                    "    pm.response.to.have.status(200);",
-                    "});",
-                    "const related = pm.response.json();",
-                    "pm.test('Returns 4 related products including Pliers', function () {",
-                    "    pm.expect(related).to.be.an('array').with.lengthOf(4);",
-                    "    const names = related.map(p => p.name);",
-                    "    pm.expect(names).to.include('Pliers');",
-                    "});"
-                  ]
-                }
+                "key": "Accept",
+                "value": "application/json"
               }
-            ]
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products?q=pliers&between=price,10,30&sort=price,asc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "pliers"
+                },
+                {
+                  "key": "between",
+                  "value": "price,10,30"
+                },
+                {
+                  "key": "sort",
+                  "value": "price,asc"
+                }
+              ]
+            }
           },
-          {
-            "name": "TC-CAT-13 List product images returns non-empty catalog images (New in PR 4)",
-            "request": {
-              "method": "GET",
-              "header": [{ "key": "Accept", "value": "application/json" }],
-              "url": {
-                "raw": "{{baseUrl}}/images",
-                "host": ["{{baseUrl}}"],
-                "path": ["images"]
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const items = pm.response.json().data;",
+                  "pm.test('Returns 3 pliers items in price range 10-30', function () {",
+                  "    pm.expect(items).to.have.lengthOf(3);",
+                  "    items.forEach(item => {",
+                  "        pm.expect(item.name.toLowerCase()).to.include('pliers');",
+                  "        pm.expect(item.price).to.be.at.least(10);",
+                  "        pm.expect(item.price).to.be.at.most(30);",
+                  "    });",
+                  "});",
+                  "pm.test('Items are sorted by price ascending', function () {",
+                  "    for (let i = 0; i < items.length - 1; i++) {",
+                  "        pm.expect(items[i].price).to.be.at.most(items[i + 1].price);",
+                  "    }",
+                  "});"
+                ]
               }
-            },
-            "event": [
+            }
+          ]
+        },
+        {
+          "name": "TC-CAT-12 Negative: Reversed price range Min=30 > Max=10 returns empty list (New in PR 4)",
+          "request": {
+            "method": "GET",
+            "header": [
               {
-                "listen": "test",
-                "script": {
-                  "type": "text/javascript",
-                  "exec": [
-                    "pm.test('Status code is 200', function () {",
-                    "    pm.response.to.have.status(200);",
-                    "});",
-                    "const images = pm.response.json();",
-                    "pm.test('Images list is non-empty and contains file_name', function () {",
-                    "    pm.expect(images).to.be.an('array');",
-                    "    pm.expect(images.length).to.be.above(0);",
-                    "    pm.expect(images[0]).to.have.property('file_name');",
-                    "});"
-                  ]
-                }
+                "key": "Accept",
+                "value": "application/json"
               }
-            ]
-          }
-        ]
-      }
-    ]
-  }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products?between=price,30,10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "between",
+                  "value": "price,30,10"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 (server returns empty result instead of 5xx)', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test('Data array is empty and total is 0 for invalid range 30..10', function () {",
+                  "    pm.expect(json.data).to.be.an('array').that.is.empty;",
+                  "    pm.expect(json.total).to.eql(0);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-CAT-20 Eco-friendly filter returns only products with CO2 rating A or B (New in PR 5)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products?eco_friendly=true",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "eco_friendly",
+                  "value": "true"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const items = pm.response.json().data;",
+                  "pm.test('Returns non-empty list of eco-friendly products with CO2 rating A or B', function () {",
+                  "    pm.expect(items).to.be.an('array');",
+                  "    pm.expect(items.length).to.be.above(0);",
+                  "    items.forEach(item => {",
+                  "        pm.expect(item.is_eco_friendly).to.eql(true);",
+                  "        pm.expect(['A', 'B']).to.include(item.co2_rating);",
+                  "    });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Product Details, Related & Images",
+      "item": [
+        {
+          "name": "TC-CAT-09 Product details match values and custom v5 JSON schema (New in PR 4)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products/{{productId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products",
+                "{{productId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const product = pm.response.json();",
+                  "pm.test('Product name is Combination Pliers and price is 14.15', function () {",
+                  "    pm.expect(product.name).to.eql('Combination Pliers');",
+                  "    pm.expect(product.price).to.eql(14.15);",
+                  "});",
+                  "const customProductSchema = {",
+                  "    type: 'object',",
+                  "    required: [",
+                  "        'id', 'name', 'description', 'price',",
+                  "        'is_location_offer', 'is_rental', 'co2_rating',",
+                  "        'in_stock', 'is_eco_friendly', 'product_image',",
+                  "        'category', 'brand'",
+                  "    ],",
+                  "    properties: {",
+                  "        id: { type: 'string' },",
+                  "        name: { type: 'string' },",
+                  "        description: { type: 'string' },",
+                  "        price: { type: 'number' },",
+                  "        is_location_offer: { type: 'boolean' },",
+                  "        is_rental: { type: 'boolean' },",
+                  "        co2_rating: { type: 'string' },",
+                  "        in_stock: { type: 'boolean' },",
+                  "        is_eco_friendly: { type: 'boolean' },",
+                  "        product_image: {",
+                  "            type: 'object',",
+                  "            required: ['id', 'file_name'],",
+                  "            properties: {",
+                  "                id: { type: 'string' },",
+                  "                file_name: { type: 'string' }",
+                  "            }",
+                  "        },",
+                  "        category: {",
+                  "            type: 'object',",
+                  "            required: ['id', 'name'],",
+                  "            properties: {",
+                  "                id: { type: 'string' },",
+                  "                name: { type: 'string' }",
+                  "            }",
+                  "        },",
+                  "        brand: {",
+                  "            type: 'object',",
+                  "            required: ['id', 'name'],",
+                  "            properties: {",
+                  "                id: { type: 'string' },",
+                  "                name: { type: 'string' }",
+                  "            }",
+                  "        }",
+                  "    }",
+                  "};",
+                  "pm.test('Product details match custom v5 JSON schema', function () {",
+                  "    pm.response.to.have.jsonSchema(customProductSchema);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-CAT-10 Related products endpoint returns 4 items for Combination Pliers (New in PR 4)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products/{{productId}}/related",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products",
+                "{{productId}}",
+                "related"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const related = pm.response.json();",
+                  "pm.test('Returns 4 related products including Pliers', function () {",
+                  "    pm.expect(related).to.be.an('array').with.lengthOf(4);",
+                  "    const names = related.map(p => p.name);",
+                  "    pm.expect(names).to.include('Pliers');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-CAT-13 List product images returns non-empty catalog images (New in PR 4)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/images",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "images"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const images = pm.response.json();",
+                  "pm.test('Images list is non-empty and contains file_name', function () {",
+                  "    pm.expect(images).to.be.an('array');",
+                  "    pm.expect(images.length).to.be.above(0);",
+                  "    pm.expect(images[0]).to.have.property('file_name');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
