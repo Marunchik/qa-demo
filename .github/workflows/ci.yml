@@ -64,7 +64,7 @@ jobs:
         env:
           SPRINT: ${{ matrix.sprint }}
           DISABLE_LOGGING: 'true'
-                run: |
+        run: |
           docker compose up -d --build
           if ! timeout 180 bash -c 'until curl -fsS http://localhost:4200 >/dev/null && curl -fsS http://localhost:8091/products >/dev/null; do sleep 3; done'; then
             echo "=== docker compose ps ==="
