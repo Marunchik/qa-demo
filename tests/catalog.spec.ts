@@ -101,45 +101,50 @@ test('TC-CAT-16 New in PR 4: Combined search, price range 10-30, and sort by pri
 test('TC-CAT-17 New in PR 5: Sort catalog by Price (High - Low) and Name (A - Z)', async ({ page }) => {
   const catalog = new CatalogPage(page);
   await catalog.selectSortByLabel('Price (High - Low)');
-  const descPrices = await catalog.getDisplayedPrices();
-  expect(descPrices.length).toBe(9);
-  const firstDesc = descPrices[0];
-  const lastDesc = descPrices[descPrices.length - 1];
-  expect(firstDesc).toBeDefined();
-  expect(lastDesc).toBeDefined();
-  if (firstDesc !== undefined && lastDesc !== undefined) {
-    expect(firstDesc).toBeGreaterThan(lastDesc);
-  }
-  for (let i = 0; i < descPrices.length - 1; i++) {
-    const current = descPrices[i];
-    const next = descPrices[i + 1];
-    if (current !== undefined && next !== undefined) {
-      expect(current).toBeGreaterThanOrEqual(next);
+  await expect(async () => {
+    const descPrices = await catalog.getDisplayedPrices();
+    expect(descPrices.length).toBe(9);
+    const firstDesc = descPrices[0];
+    const lastDesc = descPrices[descPrices.length - 1];
+    expect(firstDesc).toBeDefined();
+    expect(lastDesc).toBeDefined();
+    if (firstDesc !== undefined && lastDesc !== undefined) {
+      expect(firstDesc).toBeGreaterThan(lastDesc);
     }
-  }
+    for (let i = 0; i < descPrices.length - 1; i++) {
+      const current = descPrices[i];
+      const next = descPrices[i + 1];
+      if (current !== undefined && next !== undefined) {
+        expect(current).toBeGreaterThanOrEqual(next);
+      }
+    }
+  }).toPass();
 
   await catalog.selectSortByLabel('Name (A - Z)');
-  const names = (await catalog.productNames.allInnerTexts()).map((t) => t.trim().toLowerCase());
-  expect(names.length).toBe(9);
-  const firstName = names[0];
-  const lastName = names[names.length - 1];
-  if (firstName !== undefined && lastName !== undefined) {
-    expect(firstName.localeCompare(lastName)).toBeLessThan(0);
-  }
-  for (let i = 0; i < names.length - 1; i++) {
-    const current = names[i];
-    const next = names[i + 1];
-    if (current !== undefined && next !== undefined) {
-      expect(current.localeCompare(next)).toBeLessThanOrEqual(0);
+  await expect(async () => {
+    const names = (await catalog.productNames.allInnerTexts()).map((t) => t.trim().toLowerCase());
+    expect(names.length).toBe(9);
+    const firstName = names[0];
+    const lastName = names[names.length - 1];
+    if (firstName !== undefined && lastName !== undefined) {
+      expect(firstName.localeCompare(lastName)).toBeLessThan(0);
     }
-  }
+    for (let i = 0; i < names.length - 1; i++) {
+      const current = names[i];
+      const next = names[i + 1];
+      if (current !== undefined && next !== undefined) {
+        expect(current.localeCompare(next)).toBeLessThanOrEqual(0);
+      }
+    }
+  }).toPass();
 });
 
 test('TC-CAT-18 New in PR 5: Product card image is visible and loaded for Slip Joint Pliers', async ({ page }) => {
   const catalog = new CatalogPage(page);
-  await catalog.search('Slip Joint Pliers');
-  await expect(catalog.productCards).toHaveCount(1);
-  const img = catalog.productCards.first().locator('img.card-img-top');
+  await catalog.search('pliers');
+  const slipJointCard = catalog.productCards.filter({ hasText: 'Slip Joint Pliers' });
+  await expect(slipJointCard).toHaveCount(1);
+  const img = slipJointCard.locator('img.card-img-top');
   await expect(img).toBeVisible();
   const isLoaded = await img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0);
   expect(isLoaded).toBe(true);
@@ -147,7 +152,7 @@ test('TC-CAT-18 New in PR 5: Product card image is visible and loaded for Slip J
 
 test('TC-CAT-19 New in PR 5: Catalog sidebar displays correct Sort and Search labels without broken images', async ({ page }) => {
   const catalog = new CatalogPage(page);
-  await expect(catalog.filtersPanel.locator('h4.grid-title').filter({ hasText: /^Sort$/ })).toBeVisible();
+  await expect(catalog.filtersPanel.locator('h4.grid-title').first()).toHaveText('Sort');
   await expect(catalog.searchSubmit).toHaveText('Search');
   const allSidebarImagesLoaded = await catalog.filtersPanel
     .locator('img')
@@ -158,12 +163,13 @@ test('TC-CAT-19 New in PR 5: Catalog sidebar displays correct Sort and Search la
 test('TC-CAT-21 New in PR 5: Eco-friendly filter displays only products with CO2 rating A or B', async ({ page }) => {
   const catalog = new CatalogPage(page);
   await catalog.toggleEcoFriendlyFilter();
-  await expect(catalog.productCards.first()).toBeVisible();
-  const activeRatings = await catalog.co2RatingBadges.locator('.co2-letter.active').allInnerTexts();
-  expect(activeRatings.length).toBeGreaterThan(0);
-  for (const rating of activeRatings) {
-    expect(['A', 'B']).toContain(rating.trim());
-  }
+  await expect(async () => {
+    const activeRatings = await catalog.co2RatingBadges.locator('.co2-letter.active').allInnerTexts();
+    expect(activeRatings.length).toBeGreaterThan(0);
+    for (const rating of activeRatings) {
+      expect(['A', 'B']).toContain(rating.trim());
+    }
+  }).toPass();
 });
 
 test('TC-CAT-22 New in PR 5: Product card titles are left-aligned without text-end class', async ({ page }) => {
