@@ -13,8 +13,10 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npx tsc --noEmit
-      - run: npx eslint .
+      - name: TypeScript check
+        run: npx tsc --noEmit
+      - name: ESLint
+        run: npx eslint .
 
   coverage:
     needs: static
@@ -24,7 +26,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - run: node scripts/requirements-coverage.mjs
+      - name: Requirements coverage gate
+        run: node scripts/requirements-coverage.mjs
 
   newman:
     needs: static
@@ -54,11 +57,13 @@ jobs:
         sprint: [sprint5, sprint5-with-bugs]
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/checkout@v4
         with:
           repository: testsmith-io/practice-software-testing
           ref: ae7caecb811dd8952c09d997e69be7cb946ecd44
           path: toolshop
+
       - name: Start Toolshop
         working-directory: toolshop
         env:
@@ -66,18 +71,36 @@ jobs:
           DISABLE_LOGGING: 'true'
         run: |
           docker compose up -d --build
-          timeout 180 bash -c 'until [ "$(docker inspect -f "{{.State.Status}}" "$(docker compose ps -q composer)")" = "exited" ] && docker compose exec -T laravel-api php artisan migrate:fresh --seed --force; do sleep 3; done'
+          echo "Waiting for composer install to finish..."
+          timeout 300 bash -c 'until [ "$(docker compose ps -a --format "{{.State}}" composer 2>/dev/null)" = "exited" ]; do sleep 5; done'
+          echo "Running migrations and seed (same command as init-data.sh)..."
+          timeout 180 bash -c 'until docker compose exec -T laravel-api php artisan migrate:fresh --seed --force; do sleep 5; done'
+          echo "Waiting for UI and API..."
           timeout 180 bash -c 'until curl -fsS http://localhost:4200 >/dev/null && curl -fsS http://localhost:8091/products >/dev/null; do sleep 3; done'
+          echo "Toolshop (${SPRINT}) is ready"
+
+      - name: Toolshop diagnostics
+        if: failure()
+        working-directory: toolshop
+        env:
+          SPRINT: ${{ matrix.sprint }}
+        run: |
+          docker compose ps -a
+          curl -sS -i http://localhost:8091/products | head -n 20 || true
+          docker compose logs --tail=60 laravel-api composer web || true
+
       - uses: actions/setup-node@v4
         with:
           node-version: 24
           cache: npm
       - run: npm ci
       - run: npx playwright install chromium --with-deps
+
       - name: Run Playwright tests
         env:
           BASE_URL: http://localhost:4200
         run: npx playwright test --retries=0
+
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
