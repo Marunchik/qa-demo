@@ -65,13 +65,9 @@ jobs:
           SPRINT: ${{ matrix.sprint }}
           DISABLE_LOGGING: 'true'
         run: |
-          echo "=== docker-compose.yml ==="
-          cat docker-compose.yml
-          echo "=== docker-compose.override.yml ==="
-          cat docker-compose.override.yml || true
-          echo "=== docker files ==="
-          find . -maxdepth 3 \( -name "Dockerfile*" -o -name "*.sh" \) -print -exec head -n 60 {} +
-          exit 1
+          docker compose up -d --build
+          timeout 180 bash -c 'until [ "$(docker inspect -f "{{.State.Status}}" "$(docker compose ps -q composer)")" = "exited" ] && docker compose exec -T laravel-api php artisan migrate:fresh --seed --force; do sleep 3; done'
+          timeout 180 bash -c 'until curl -fsS http://localhost:4200 >/dev/null && curl -fsS http://localhost:8091/products >/dev/null; do sleep 3; done'
       - uses: actions/setup-node@v4
         with:
           node-version: 24
